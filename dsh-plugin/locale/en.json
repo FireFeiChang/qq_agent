@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "QQ Agent",
+    "description": "Start, watch and configure the local QQ-agent project from inside DSH: headless core, mutual exclusion, full stop on exit."
+  }
+}

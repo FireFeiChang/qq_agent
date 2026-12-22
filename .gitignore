@@ -1,0 +1,16 @@
+# 依赖与运行时（原帖子/插件目录自带 .gitignore 也会生效）
+node_modules/
+runtime/
+snowluma/
+
+# 运行数据、配置与日志
+data/
+*.log
+*.pid
+*.bak-cachefix
+
+# 本地环境
+.env
+.env.*
+.DS_Store
+Thumbs.db

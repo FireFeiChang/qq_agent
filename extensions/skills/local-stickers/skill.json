@@ -1,0 +1,47 @@
+{
+  "id": "local-stickers",
+  "name": "本地表情包库",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "enabledByDefault": true,
+  "category": "message",
+  "description": "把硬盘上的表情包文件夹接入机器人：能按语境搜索、看图理解含义、并主动配图发送",
+  "author": "本地加装",
+  "capabilities": [],
+  "requires": [],
+  "configSchema": {
+    "sourceDir": {
+      "type": "string",
+      "label": "表情包文件夹",
+      "description": "放着表情包的目录（含子目录）。留空则使用 data/local-stickers/files/ 里已导入的副本。",
+      "default": "C:\\Users\\Sprind\\Downloads\\大肥鱼表情包"
+    },
+    "maxViewImages": {
+      "type": "number",
+      "label": "一次最多看几张图",
+      "description": "看图工具的批量上限，避免一次塞太多图片撑爆上下文。",
+      "default": 5
+    },
+    "sendPerRun": {
+      "type": "number",
+      "label": "每次运行最多发几张",
+      "description": "防止刷屏。达到上限后发送工具会拒绝。",
+      "default": 2
+    }
+  },
+  "settings": {
+    "sourceDir": "C:\\Users\\Sprind\\Downloads\\大肥鱼表情包",
+    "maxViewImages": 5,
+    "sendPerRun": 2
+  },
+  "prompt": {
+    "sections": [
+      {
+        "id": "local-stickers",
+        "title": "本地表情包库",
+        "priority": 45,
+        "content": "你除了 QQ 收藏表情（list_stickers / send_sticker），还有一套【本地表情包库】（local_sticker_* 工具）。\n- 想主动配图、接梗、吐槽、附和、自嘲、无语时，先用 local_sticker_list 搜索（按含义/标签/文件名），或直接 local_sticker_send 发一张。\n- 不确定某张图是什么：先 local_sticker_view 看一眼（能直接看懂画面），看完**顺手用 local_sticker_note 写下它的含义/适用场景**——这是你以后能不能选对图的关键，库是越用越准的。\n- 库里大部分图没有备注（文件名是乱码），所以「先看再写备注」是常规操作，不是额外负担。\n- 一条消息只能一张图，不能和图外的文字同气泡：想说的话用 send_message 单独发，再单独发图。\n- 频率：跟 QQ 收藏表情同一套节奏（见【表情包策略】），不要连续刷屏，不要每次都用同一张。"
+      }
+    ]
+  }
+}

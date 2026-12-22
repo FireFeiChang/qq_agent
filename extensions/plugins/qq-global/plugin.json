@@ -1,0 +1,308 @@
+{
+  "id": "qq-global",
+  "name": "QQ全局操控",
+  "version": "1.6.0",
+  "apiVersion": 1,
+  "category": "utility",
+  "enabledByDefault": true,
+  "description": "让机器人像一个有自己生活的人：平时在私聊里攒说说草稿，插件每天各动作单独抽签（概率可调），抽中就在当天随机时间自动发说说、换头像、改签名；还会按设置去给好友的名片和空间说说点赞（带好友上限、每人条数、随机间隔，避免刷赞）。换头像支持两种来源：把聊天里看到的图片存进本地头像库再挑一张换，或直接从聊天图片一步换上；自动换头像时也会轮换头像库里的图。还能在主人或管理员要求下，查看某个好友最近的说说并给指定那条写评论；也可以按设置自动评论好友最近的说说：先看那条说说的正文，再由模型现写一句贴题的评论；每天评论次数、每人条数、范围和随机间隔都可以改，评满即停。有人加好友时会把申请私聊给主人，只有主人回「同意好友 #编号」才会真正通过。跨天随机：可能连着两天都有动静，也可能半个月安静。所有动作都走 QQ 协议端真实接口，不是模拟。",
+  "author": "本地自建",
+  "entry": "index.js",
+  "permissions": [
+    "web_fetch"
+  ],
+  "settings": {
+    "ownerIds": "",
+    "dryRun": false,
+    "qzoneEnabled": true,
+    "qzoneDailyPercent": 25,
+    "activeStart": "09:00",
+    "activeEnd": "23:30",
+    "qzoneUgcRight": 1,
+    "maxDrafts": 20,
+    "avatarEnabled": false,
+    "avatarDailyPercent": 8,
+    "avatarSources": "",
+    "signatureEnabled": false,
+    "signatureDailyPercent": 5,
+    "signatureTexts": "",
+    "likeEnabled": true,
+    "likeDailyPercent": 100,
+    "likeScope": "all",
+    "likeList": "",
+    "likeProfile": true,
+    "likeProfileTimes": 10,
+    "likeQzone": true,
+    "likeQzonePerFriend": 1,
+    "likeMaxFriends": 30,
+    "likeDelayMinMs": 1200,
+    "likeDelayMaxMs": 2600,
+    "friendRequestEnabled": true,
+    "friendRequestNotify": true,
+    "commentEnabled": false,
+    "commentDailyPercent": 50,
+    "commentDailyLimit": 3,
+    "commentPerFriend": 1,
+    "commentScope": "all",
+    "commentList": "",
+    "commentDelayMinMs": 3000,
+    "commentDelayMaxMs": 8000
+  },
+  "configSchema": {
+    "ownerIds": {
+      "type": "string",
+      "label": "主人 QQ（留空=自动）",
+      "description": "草稿箱、发表计划这些工具只在主人私聊里可用。留空自动读「主人识别」插件里的号码；都空着 = 手动工具不可用，但自动定时动作仍按下面的开关工作。",
+      "group": "基础"
+    },
+    "dryRun": {
+      "type": "boolean",
+      "label": "演习模式（不真的发）",
+      "description": "开着：到点只写日志、不调用 QQ 接口，用来先观察它会挑什么时间、发什么。确认没问题再关掉。",
+      "group": "基础"
+    },
+    "qzoneEnabled": {
+      "type": "boolean",
+      "label": "自动发说说",
+      "description": "开着才会抽签。抽中且草稿箱里有稿，才会真的发；草稿箱空着就跳过，不会硬凑。",
+      "group": "说说",
+      "groupCollapsed": true
+    },
+    "qzoneDailyPercent": {
+      "type": "number",
+      "label": "发说说：每天抽中概率（%）",
+      "description": "每天独立抽一次。25 = 平均四天一条，但可能连着两天发、也可能一周不发；调到 100 = 天天发，0 = 永不自动发。",
+      "group": "说说",
+      "groupCollapsed": true
+    },
+    "activeStart": {
+      "type": "string",
+      "label": "活跃时段：开始（三个动作共用）",
+      "description": "HH:MM。抽中后在这个时段里随机挑一分钟执行，凌晨不会突然发一条或换头像。",
+      "group": "基础"
+    },
+    "activeEnd": {
+      "type": "string",
+      "label": "活跃时段：结束",
+      "description": "HH:MM。要晚于开始时间；跨零点暂不支持。",
+      "group": "基础"
+    },
+    "qzoneUgcRight": {
+      "type": "enum",
+      "label": "说说可见范围",
+      "values": [
+        "1",
+        "4",
+        "64"
+      ],
+      "description": "1 = 所有人可见；4 = 好友可见；64 = 仅自己可见。默认 1。",
+      "group": "说说",
+      "groupCollapsed": true
+    },
+    "maxDrafts": {
+      "type": "number",
+      "label": "草稿箱上限",
+      "description": "最多存几篇待发草稿，默认 20。满了会拒绝新稿，避免攒一堆几年前的话。",
+      "group": "说说",
+      "groupCollapsed": true
+    },
+    "avatarEnabled": {
+      "type": "boolean",
+      "label": "自动换头像",
+      "description": "从下面给的图片池里轮换。池子为空时不会动头像。",
+      "group": "头像",
+      "groupCollapsed": true
+    },
+    "avatarDailyPercent": {
+      "type": "number",
+      "label": "换头像：每天抽中概率（%）",
+      "description": "每天独立抽一次，默认 8。头像换太勤容易被群友当成号被盗，建议低于 10。",
+      "group": "头像",
+      "groupCollapsed": true
+    },
+    "avatarSources": {
+      "type": "string",
+      "label": "头像图片池（链接）",
+      "description": "一行一个，支持 http(s):// 链接、file:// 本地路径、base64://。留空也可以：聊天里存的头像库会自动参与轮换。",
+      "group": "头像",
+      "groupCollapsed": true
+    },
+    "signatureEnabled": {
+      "type": "boolean",
+      "label": "自动改个性签名",
+      "description": "从下面的文案池里轮换。",
+      "group": "签名",
+      "groupCollapsed": true
+    },
+    "signatureDailyPercent": {
+      "type": "number",
+      "label": "改签名：每天抽中概率（%）",
+      "description": "每天独立抽一次，默认 5。",
+      "group": "签名",
+      "groupCollapsed": true
+    },
+    "signatureTexts": {
+      "type": "string",
+      "label": "签名文案池",
+      "description": "一行一条，按顺序轮换；留空 = 不改签名。",
+      "group": "签名",
+      "groupCollapsed": true
+    },
+    "likeEnabled": {
+      "type": "boolean",
+      "label": "自动给好友点赞",
+      "description": "开着才会每天抽签，抽中就在活跃时段里给好友点名片赞和空间赞。",
+      "group": "点赞",
+      "groupCollapsed": true
+    },
+    "likeDailyPercent": {
+      "type": "number",
+      "label": "点赞：每天抽中概率（%）",
+      "description": "默认 100 = 天天点；调低就变成隔几天点一次。",
+      "group": "点赞",
+      "groupCollapsed": true
+    },
+    "likeScope": {
+      "type": "enum",
+      "label": "点赞范围",
+      "values": [
+        "all",
+        "whitelist",
+        "blacklist"
+      ],
+      "description": "all = 所有好友；whitelist = 只点下面名单里的人；blacklist = 名单外的人都点。手动让机器人“只给某某点赞”时以那次指定的名单为准。",
+      "group": "点赞",
+      "groupCollapsed": true
+    },
+    "likeList": {
+      "type": "string",
+      "label": "范围名单",
+      "description": "QQ 号 / 备注 / 昵称都行，一行一个或用逗号分隔。配合上面的「点赞范围」用；留空时 whitelist 会一个人都不点，blacklist 等于全部好友。",
+      "group": "点赞",
+      "groupCollapsed": true
+    },
+    "likeProfile": {
+      "type": "boolean",
+      "label": "点名片赞",
+      "description": "给好友的 QQ 名片点赞（每人每天只做一次，本地记账防重复）。",
+      "group": "点赞",
+      "groupCollapsed": true
+    },
+    "likeProfileTimes": {
+      "type": "number",
+      "label": "每人名片赞几下",
+      "description": "默认 10（QQ 单日上限通常就是 10），1~20。",
+      "group": "点赞",
+      "groupCollapsed": true
+    },
+    "likeQzone": {
+      "type": "boolean",
+      "label": "点空间说说赞",
+      "description": "去每个好友的空间，给最近的说说的点 1 个赞（只点公开的，不点仅自己可见）。",
+      "group": "点赞",
+      "groupCollapsed": true
+    },
+    "likeQzonePerFriend": {
+      "type": "number",
+      "label": "每人最多点几条说说",
+      "description": "默认 1 条，1~5。调大请求会明显变多。",
+      "group": "点赞",
+      "groupCollapsed": true
+    },
+    "likeMaxFriends": {
+      "type": "number",
+      "label": "每次最多点多少好友",
+      "description": "默认 30。好友很多的号别设太大，点赞请求是逐个发的，容易被风控。",
+      "group": "点赞",
+      "groupCollapsed": true
+    },
+    "likeDelayMinMs": {
+      "type": "number",
+      "label": "点赞间隔：最小（毫秒）",
+      "description": "每次点赞之间随机停多久，默认 1200 毫秒；别低于 500，否则很像脚本。",
+      "group": "点赞",
+      "groupCollapsed": true
+    },
+    "likeDelayMaxMs": {
+      "type": "number",
+      "label": "点赞间隔：最大（毫秒）",
+      "description": "默认 2600 毫秒。实际间隔在这个区间里随机。",
+      "group": "点赞",
+      "groupCollapsed": true
+    },
+    "friendRequestEnabled": {
+      "type": "boolean",
+      "label": "监听好友申请",
+      "description": "开着：有人加机器人好友时，会把申请记下来并私聊通知主人，只有主人同意才真正通过。",
+      "group": "好友申请",
+      "groupCollapsed": true
+    },
+    "friendRequestNotify": {
+      "type": "boolean",
+      "label": "好友申请私聊通知主人",
+      "description": "开着：收到申请就给主人 QQ 发一条带编号的消息。关掉就只能自己用 qq-global__friend_requests 看。",
+      "group": "好友申请",
+      "groupCollapsed": true
+    },
+    "commentEnabled": {
+      "type": "boolean",
+      "label": "自动评论好友说说",
+      "description": "开着：每天按概率抽一次，从好友最近的说说里挑几条，先看那条说说的正文，再由模型现写一句贴题的评论。关掉就只保留手动评论工具。",
+      "group": "空间评论",
+      "groupCollapsed": true
+    },
+    "commentDailyPercent": {
+      "type": "number",
+      "label": "每天自动评论的概率（%）",
+      "description": "0~100，默认 50。抽中后会在活跃时段里随机挑一分钟执行。",
+      "group": "空间评论",
+      "groupCollapsed": true
+    },
+    "commentDailyLimit": {
+      "type": "number",
+      "label": "评论次数：每天最多评论几条",
+      "description": "默认 3，范围 1~50。这是每天自动评论的总条数上限，评满就停；手动用 qq-global__qzone_comment 不受这个限制。",
+      "group": "空间评论",
+      "groupCollapsed": true
+    },
+    "commentPerFriend": {
+      "type": "number",
+      "label": "每个好友最多评论几条",
+      "description": "默认 1，范围 1~5。只评每个人最近几条没评过的说说，不翻历史。",
+      "group": "空间评论",
+      "groupCollapsed": true
+    },
+    "commentScope": {
+      "type": "enum",
+      "label": "自动评论范围",
+      "values": [
+        "all",
+        "list"
+      ],
+      "description": "all = 所有好友；list = 只评下面名单里的好友。",
+      "group": "空间评论",
+      "groupCollapsed": true
+    },
+    "commentList": {
+      "type": "string",
+      "label": "评论范围名单",
+      "description": "QQ 号 / 备注 / 昵称都行，一行一个或用逗号分隔。只有「自动评论范围 = list」时生效。",
+      "group": "空间评论",
+      "groupCollapsed": true
+    },
+    "commentDelayMinMs": {
+      "type": "number",
+      "label": "评论间隔：最小（毫秒）",
+      "description": "默认 3000 毫秒。每次评论之间随机停一下，别太快像脚本。",
+      "group": "空间评论",
+      "groupCollapsed": true
+    },
+    "commentDelayMaxMs": {
+      "type": "number",
+      "label": "评论间隔：最大（毫秒）",
+      "description": "默认 8000 毫秒。实际间隔在这个区间里随机。",
+      "group": "空间评论",
+      "groupCollapsed": true
+    }
+  }
+}

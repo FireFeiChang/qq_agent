@@ -1,0 +1,15 @@
+# QQ Agent — 在 DSH 里起停、监听、配置本地 QQ-agent 项目。
+#
+# 可选配置（均可在下方 config 中覆盖）：
+#   projectDir: QQ-agent 仓库根（含 src/server.js），默认 <插件目录>/../original
+#   dataDir:    数据目录，留空默认 <projectDir>/data
+#   autoStart:  跟随 DSH 启动（默认 false，避免冷启动拖慢 DSH）
+#   stopWithHost: DSH 退出时连带停 core / SnowLuma / 便携 QQ（默认 true）
+# 也可用环境变量 QQ_AGENT_PROJECT_DIR / QQ_AGENT_DATA_DIR 覆盖默认路径。
+# 注意：目录名 original / dsh-plugin 是发布仓库中的名称；本地拆分部署时请显式配置 projectDir。
+- insert:
+    - id: qqagent
+      name: '@local/dsh-qqagent'
+      config:
+        autoStart: false
+        stopWithHost: true

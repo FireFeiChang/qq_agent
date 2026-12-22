@@ -1,0 +1,46 @@
+{
+  "id": "her-inner",
+  "name": "她的内心世界",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "category": "knowledge",
+  "description": "在控制台「会话」页后面加一个同风格的页面「她的内心」：左栏是她的内心世界（今天的心情底色、此刻在琢磨什么、心事时间线、欲望、身体与亲密状态、对你的情绪与关系、好感度），右栏是她做的事情（今天的作息时间轴、今天说过的话、她主动开口的记录、往日生活留档、近期事件）。数据全部来自本地已有存档（她的生活 / 欲望值 / 亲密模式 / 好感与情绪 / 群友好感度 / 消息存档 / 记忆块），全中文显示，只读不改任何数据。",
+  "author": "QQ Agent 用户",
+  "enabledByDefault": true,
+  "capabilities": ["status.her-inner"],
+  "requires": [],
+  "settings": {
+    "enabled": true,
+    "ownerQq": "",
+    "refreshSeconds": 45,
+    "uiExtension": true,
+    "maxItems": 20
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "label": "启用「她的内心世界」页面",
+      "description": "总开关。关掉后停止生成数据快照（页面会显示为空），控制台里那个页签仍在。改完即生效，无需重启。"
+    },
+    "ownerQq": {
+      "type": "string",
+      "label": "主人 QQ（留空 = 自动识别）",
+      "description": "页面默认展示与这个 QQ 的私聊相关的状态（她的生活、欲望、身体、情绪、说过的话）。留空时自动依次回落到「主人识别」的 ids、「好感度」的 ownerQq。"
+    },
+    "refreshSeconds": {
+      "type": "number",
+      "label": "数据快照刷新间隔（秒）",
+      "description": "默认 45。插件每隔这么久把各插件存档汇总成一份 JSON 给页面读；页面自己也会定时拉取。设小更实时、设大更省 IO。"
+    },
+    "uiExtension": {
+      "type": "boolean",
+      "label": "自动维护控制台页面",
+      "description": "默认开。插件会把页面脚本复制到 ui/her-inner/ 并在 ui/index.html 里插入一个页签（首次修改前自动备份成 ui/index.html.her-inner.bak，原始副本另存 data/her-inner/index.html.original）。关掉后不再改动控制台文件，但已插入的页签也不会被移除。"
+    },
+    "maxItems": {
+      "type": "number",
+      "label": "每类列表最多显示几条",
+      "description": "默认 20（今天说过的话、心事时间线、近期事件等）。"
+    }
+  }
+}

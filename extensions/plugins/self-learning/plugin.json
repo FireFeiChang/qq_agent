@@ -1,0 +1,136 @@
+{
+  "id": "self-learning",
+  "name": "自主学习",
+  "version": "1.0.1",
+  "apiVersion": 1,
+  "category": "knowledge",
+  "entry": "index.js",
+  "description": "从本机聊天存档里持续学习：真实对话范例（群友怎么说、我怎么回）、群黑话与高频词、群友互动关系；每次唤醒时把最相关的一小段注入提示词。全程本地统计，不额外调用模型、不消耗 token，也不改写人设和聊天存档。",
+  "author": "QQ Agent（本地实现，参考 astrbot_plugin_self_learning 思路）",
+  "enabledByDefault": true,
+  "permissions": [],
+  "settings": {
+    "groupsOnly": true,
+    "learnExamples": true,
+    "learnJargon": true,
+    "learnSocial": true,
+    "injectExamples": true,
+    "injectJargon": true,
+    "injectSocial": true,
+    "maxExamples": 3,
+    "maxJargon": 8,
+    "maxSocial": 5,
+    "minTermCount": 3,
+    "minTermUsers": 2,
+    "excludeTerms": "",
+    "maxPairsPerChat": 300,
+    "exampleMaxAgeDays": 30,
+    "maxBlockChars": 1600,
+    "verbose": false
+  },
+  "configSchema": {
+    "groupsOnly": {
+      "type": "boolean",
+      "label": "只学习群聊",
+      "description": "开启后只处理群会话；关闭后私聊也一起学习。默认开启，避免把私聊内容学进群里的表达参考。"
+    },
+    "learnExamples": {
+      "type": "boolean",
+      "label": "学习真实对话范例",
+      "description": "记录「群友说了什么 → 我实际怎么回」的成对样本。注入时按语义相关度挑最像的几条，让模型参考真实语气和长度，而不是复读内容。"
+    },
+    "learnJargon": {
+      "type": "boolean",
+      "label": "学习群黑话与高频词",
+      "description": "用本地分词统计反复出现的词（至少 minTermCount 次、minTermUsers 个人用过），连同样例一起记下来。不联网、不猜含义。"
+    },
+    "learnSocial": {
+      "type": "boolean",
+      "label": "记录群友互动",
+      "description": "按人统计发言条数、被回复轮数和最近活跃时间，用于注入「和谁聊得多」。只存 QQ 号和群名片，不存额外隐私。"
+    },
+    "injectExamples": {
+      "type": "boolean",
+      "label": "注入对话范例",
+      "description": "每次请求前，把最相关的几条真实对话参考追加到用户提示里。关闭后只学不用，数据仍然保留。"
+    },
+    "injectJargon": {
+      "type": "boolean",
+      "label": "注入黑话",
+      "description": "把本群高频词连同短例句注入，帮助模型听懂群里的梗。词太多会稀释注意力，建议保持 8 条以内。"
+    },
+    "injectSocial": {
+      "type": "boolean",
+      "label": "注入社交关系",
+      "description": "注入互动最多的几个群友和最近活跃时间，让称呼和亲近程度更自然。"
+    },
+    "maxExamples": {
+      "type": "number",
+      "label": "最多注入几条范例",
+      "description": "建议 2~4 条。每条约占 100~200 字符，调大会增加每轮固定开销。",
+      "min": 1,
+      "max": 8
+    },
+    "maxJargon": {
+      "type": "number",
+      "label": "最多注入几个黑话",
+      "description": "建议 6~12 个。只注入达到门槛的词。",
+      "min": 0,
+      "max": 30
+    },
+    "maxSocial": {
+      "type": "number",
+      "label": "最多注入几个群友",
+      "description": "建议 3~6 个。",
+      "min": 0,
+      "max": 15
+    },
+    "minTermCount": {
+      "type": "number",
+      "label": "词至少出现几次",
+      "description": "低于此次数的词不进入黑话列表。调低会更灵敏，但也更容易把普通词当梗。",
+      "min": 2,
+      "max": 50
+    },
+    "minTermUsers": {
+      "type": "number",
+      "label": "至少几个人用过",
+      "description": "默认 2。只有一个人反复说的词可能只是口头禅，不算群黑话；调成 1 会收录个人口癖。",
+      "min": 1,
+      "max": 10
+    },
+    "excludeTerms": {
+      "type": "string",
+      "label": "排除词",
+      "description": "不想被学成黑话的词，用逗号/换行分隔。比如群名、人名、容易误判的普通词。",
+      "multiline": true
+    },
+    "maxPairsPerChat": {
+      "type": "number",
+      "label": "每会话最多保留多少条范例",
+      "description": "超出后删最旧的。默认 300 条，约 100KB 以内。",
+      "min": 50,
+      "max": 2000
+    },
+    "exampleMaxAgeDays": {
+      "type": "number",
+      "label": "范例最长保留天数",
+      "description": "超过天数的范例不再参与注入，避免把几个月前的语气当成现在。数据仍留在文件里，直到被新范例挤出上限。",
+      "min": 1,
+      "max": 365
+    },
+    "maxBlockChars": {
+      "type": "number",
+      "label": "注入内容总字数上限",
+      "description": "范例 + 黑话 + 社交关系的总预算，超出后截断。默认 1600 字符（约 900~1000 token）。",
+      "min": 300,
+      "max": 6000
+    },
+    "verbose": {
+      "type": "boolean",
+      "label": "输出学习日志",
+      "description": "开启后在控制台打印每次学到什么、注入了多少字，便于确认效果。"
+    }
+  },
+  "prompt": null
+}

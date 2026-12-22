@@ -1,0 +1,100 @@
+{
+  "id": "auto-approve",
+  "name": "自动同意好友与加群",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "category": "utility",
+  "entry": "index.js",
+  "description": "有人加你好友、或拉你进群时，机器人自己看一眼对方的 QQ 等级：达到门槛就同意，没到就不理（请求留在 QQ 里等你手动处理，不会被拒绝）。只管「请求」，即：加好友请求、别人拉你进群（受邀入群）。别人申请加入你所在的群属于管理员事务，本插件不碰。默认门槛 20 级，可改；等级查不到时按你选的兜底动作处理（默认「不处理」而不是乱同意）。支持演练模式：先在控制台看它本来会同意哪些，确认无误再真开。需要 QQ Agent 核心有 onebot.request-handler 能力（本机已接好）。",
+  "author": "本机定制",
+  "permissions": [],
+  "enabledByDefault": true,
+  "capabilities": ["onebot.request-handler"],
+  "requires": [],
+  "settings": {
+    "enabled": true,
+    "dryRun": false,
+    "minLevel": 20,
+    "onLevelUnknown": "hold",
+    "minIntervalMs": 500,
+    "notifySelf": false,
+    "notifyTemplate": "已同意 {who} 的{kind}（QQ 等级 {level}）",
+    "groupAllowlist": "",
+    "handleFriend": true,
+    "handleGroupInvite": true,
+    "handleGroupApply": false,
+    "maxQueriesPerMinute": 12,
+    "debug": false
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "label": "启用自动同意",
+      "description": "总开关。关掉后请求一律不处理（照旧留在 QQ 里等你手动点），程序不会有任何动作。"
+    },
+    "dryRun": {
+      "type": "boolean",
+      "label": "演练模式（只在控制台说，不真同意）",
+      "description": "打开后它照样查等级、照样判定，但只把「本来会同意谁」写进 QQ Agent 控制台日志，绝不真的同意。想先看看它挑人的标准合不合你意，就先开这个，观察几天再关掉。强烈建议第一次先开它。"
+    },
+    "minLevel": {
+      "type": "number",
+      "label": "最低 QQ 等级",
+      "description": "对方的 QQ 等级达到这个数才同意。默认 20。等级就是 QQ 头像旁边那个星星月亮太阳皇冠对应的数字（1 个月亮 = 4 级，1 个太阳 = 16 级，1 个皇冠 = 64 级）。注意：查不到等级时不算达标，走下面那个「查不到等级怎么办」。"
+    },
+    "onLevelUnknown": {
+      "type": "enum",
+      "values": ["hold", "reject", "accept"],
+      "label": "查不到等级时怎么办",
+      "description": "hold = 什么都不做，请求继续留在 QQ 里等你手动处理（默认，最安全）；reject = 直接拒绝（会留下拒绝记录）；accept = 照样同意（有风险，等级门槛形同虚设）。什么时候会查不到？对方设置了资料不可见，或协议端刚启动还没就绪。"
+    },
+    "minIntervalMs": {
+      "type": "number",
+      "label": "两次同意之间至少间隔（毫秒）",
+      "description": "同意的动作会串行执行，每个之间停这么久，避免一秒内连点十几个请求像机器人在刷。默认 500 毫秒。有人恶意刷请求时，这个值也是你的第一道缓冲。"
+    },
+    "notifySelf": {
+      "type": "boolean",
+      "label": "同意后给自己发条私信",
+      "description": "打开后，每同意一个请求就给你的号（机器人登录的那个号）发一条私信说明同意了谁、等级多少。好处是你在手机上也能看见；坏处是会占一条私信记录，而且机器人给自己的会话是独立的。默认关。"
+    },
+    "notifyTemplate": {
+      "type": "string",
+      "label": "通知内容模板",
+      "description": "可用占位符：{who} 对方昵称（查不到就用 QQ 号）、{qq} 对方 QQ 号、{level} 等级、{kind} 请求类型（好友请求 / 加群邀请）、{group} 群号或群名。只有在上面「给自己发私信」打开时才用得到。",
+      "multiline": true
+    },
+    "groupAllowlist": {
+      "type": "string",
+      "label": "只自动同意这几个群（留空 = 所有群都按等级放行）",
+      "description": "填了之后，只有名单里的群才会被自动同意入群，其它群一律不处理（请求留着等你手动点）。多个群号用逗号、空格或换行分开，例如：1126493675, 987654321。建议至少把陌生群邀请挡在这里 —— 等级只说明对方是老号，不说明那个群值得进。",
+      "multiline": true
+    },
+    "handleFriend": {
+      "type": "boolean",
+      "label": "处理加好友请求",
+      "description": "关掉后加好友请求一律不处理。"
+    },
+    "handleGroupInvite": {
+      "type": "boolean",
+      "label": "处理「拉你进群」的邀请",
+      "description": "别人邀请机器人入群时是否自动同意。判定看的是**邀请人**的 QQ 等级。"
+    },
+    "handleGroupApply": {
+      "type": "boolean",
+      "label": "处理「申请加入本群」的请求",
+      "description": "有人申请加入机器人已经在的群时，是否替管理员自动同意。这属于管理员事务，默认关 —— 打开前请确认群主/管理员同意你这么做。注意：本机协议端是否上报这类事件取决于协议端实现，收不到就不会有任何动作。"
+    },
+    "maxQueriesPerMinute": {
+      "type": "number",
+      "label": "每分钟最多查几次等级",
+      "description": "每次判定都要向 QQ 查一次对方资料（查等级），这是有成本的动作，也是别人可以拿来刷你的入口。超过这个次数后，本分钟的请求改为「不处理」（不会误同意）。默认 12 次。"
+    },
+    "debug": {
+      "type": "boolean",
+      "label": "打印调试详情",
+      "description": "打开后，每收到一个请求都会把原始事件和判定过程写进控制台日志（含完整字段）。排查「为什么没同意」时打开它，平时关掉避免刷屏。"
+    }
+  },
+  "prompt": null
+}

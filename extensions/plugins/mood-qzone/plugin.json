@@ -1,0 +1,165 @@
+{
+  "id": "mood-qzone",
+  "name": "心情签名与空间",
+  "version": "1.0.1",
+  "apiVersion": 1,
+  "category": "message",
+  "entry": "index.js",
+  "description": "让机器人有自己的「心情」：定时把自己的 QQ 个性签名换成现在的心情，并定时发一条 QQ 空间说说。内容可以让 AI 看着最近的聊天摘要现写，也可以只用本地词库（0 token，不联网）。每天改几次签名、发几条说说、两条之间隔多久、只在哪个时段发、发说说要不要带图、图从哪个本地文件夹取、用哪个名字自称 —— 全部在控制台「插件 → 心情签名与空间」里配，改完即生效不用重启。词库、运行状态与配置快照落在 data/mood-qzone/（与插件 id 同名）。",
+  "author": "QQ Agent 用户定制",
+  "enabledByDefault": true,
+  "permissions": ["web_fetch"],
+  "capabilities": [
+    "status.mood-qzone",
+    "moodqzone.status",
+    "moodqzone.preview",
+    "moodqzone.run",
+    "moodqzone.reset"
+  ],
+  "requires": [],
+  "settings": {
+    "signatureEnabled": true,
+    "signaturePerDay": 3,
+    "signatureIntervalMinutes": 240,
+    "signatureSource": "让 AI 现写",
+    "qzoneEnabled": true,
+    "qzonePerDay": 1,
+    "qzoneIntervalMinutes": 720,
+    "qzoneSource": "让 AI 现写",
+    "botName": "",
+    "styleHint": "",
+    "allowImages": false,
+    "galleryPath": "",
+    "imagesPerPost": 1,
+    "moodHours": 24,
+    "checkIntervalSec": 300,
+    "activeHours": "08:00-23:30",
+    "ugcRight": 1,
+    "maxTokens": 400,
+    "temperature": 1,
+    "modelTimeoutSec": 40,
+    "dailyTokenBudget": 60000,
+    "avoidRepeatDays": 7,
+    "dryRun": false
+  },
+  "configSchema": {
+    "signatureEnabled": {
+      "type": "boolean",
+      "label": "自动改个性签名",
+      "description": "开启后，到点就把 QQ 个性签名换成一句「现在的心情」。关掉则只发说说、不碰签名。"
+    },
+    "signaturePerDay": {
+      "type": "number",
+      "label": "签名每天最多改几次",
+      "description": "默认 3 次。到第 2 天 0 点自动重新计数。想安静点就调到 1。"
+    },
+    "signatureIntervalMinutes": {
+      "type": "number",
+      "label": "两次改签名至少隔多少分钟",
+      "description": "默认 240 分钟（4 小时）。防止刚改完又改，看不出变化。"
+    },
+    "signatureSource": {
+      "type": "enum",
+      "values": ["让 AI 现写", "只用本地词库"],
+      "label": "签名内容从哪来",
+      "description": "「让 AI 现写」= 把最近的聊天摘要喂给模型，让它写一句符合现在心情的签名（花一点 token，会记在插件自己的账上）。「只用本地词库」= 从 data/mood-qzone/words.json 里随机取，完全 0 token、不联网。模型失败或当天 token 超预算时会自动降级成词库。"
+    },
+    "qzoneEnabled": {
+      "type": "boolean",
+      "label": "自动发 QQ 空间说说",
+      "description": "开启后，到点自动发一条说说。关掉则只改签名、不发空间。"
+    },
+    "qzonePerDay": {
+      "type": "number",
+      "label": "说说每天最多发几条",
+      "description": "默认 1 条。到第 2 天 0 点自动重新计数。"
+    },
+    "qzoneIntervalMinutes": {
+      "type": "number",
+      "label": "两条说说至少隔多少分钟",
+      "description": "默认 720 分钟（12 小时）。配合「每天最多几条」一起决定频次。"
+    },
+    "qzoneSource": {
+      "type": "enum",
+      "values": ["让 AI 现写", "只用本地词库"],
+      "label": "说说内容从哪来",
+      "description": "同上：AI 现写会根据最近的聊天和心情写一段碎碎念；本地词库模式从 words.json 的 posts 里取，0 token。"
+    },
+    "botName": {
+      "type": "string",
+      "label": "名字（自称，可留空）",
+      "description": "写说说、写签名时用的名字/自称。留空 = 自动用控制台「人设」页里的机器人名字。例：小鲸鱼。"
+    },
+    "styleHint": {
+      "type": "string",
+      "label": "额外要求（给 AI 的话）",
+      "description": "想让它写成什么风格、别写什么，写在这。例：「口语一点，别抒情，别用颜文字」。留空就不额外约束。"
+    },
+    "allowImages": {
+      "type": "boolean",
+      "label": "发说说时带上图片",
+      "description": "开启后，发说说会从「本地图库地址」里随机挑图一起发。关掉则只发文字。"
+    },
+    "galleryPath": {
+      "type": "string",
+      "label": "本地图库地址",
+      "description": "放图片的文件夹路径，如 D:\\我的图\\心情图。也可以用分号分隔多个文件夹或单个图片文件，也支持 http(s) 图片直链。留空 = 自动用 data/mood-qzone/gallery/ 这个文件夹（插件会帮你建好）。支持 jpg/jpeg/png/gif/webp/bmp。"
+    },
+    "imagesPerPost": {
+      "type": "number",
+      "label": "每条说说带几张图",
+      "description": "默认 1 张，最多 9 张（QQ 空间上限）。「带图片」开关关闭时这项无效。"
+    },
+    "moodHours": {
+      "type": "number",
+      "label": "参考最近多少小时的聊天",
+      "description": "默认 24 小时。AI 写内容前会先看这段时间的群聊摘要（只取摘要，不取原始长文），用来判断「今天的情绪」。调大更全面、也更花 token。"
+    },
+    "checkIntervalSec": {
+      "type": "number",
+      "label": "多久检查一轮（秒）",
+      "description": "默认 300 秒（5 分钟）。最小 60。它只是「到点了吗」的检查频率，不影响上面设置的频次。"
+    },
+    "activeHours": {
+      "type": "string",
+      "label": "允许活动的时段（HH:MM-HH:MM）",
+      "description": "默认 08:00-23:30。只在这个时间段里改签名/发说说，免得半夜冒出来。留空 = 全天。支持跨夜写法，如 22:00-02:00。"
+    },
+    "ugcRight": {
+      "type": "enum",
+      "values": [1, 4, 64],
+      "label": "说说的可见范围",
+      "description": "1 = 所有人可见（默认）；4 = 好友可见；64 = 仅自己可见。"
+    },
+    "maxTokens": {
+      "type": "number",
+      "label": "单次最多生成多少 token",
+      "description": "默认 400（够写一条说说）。调大写得更长，也更花钱。"
+    },
+    "temperature": {
+      "type": "number",
+      "label": "发挥空间（temperature）",
+      "description": "默认 1.0，越高越跳脱。想稳一点就调到 0.7~0.8。"
+    },
+    "modelTimeoutSec": {
+      "type": "number",
+      "label": "调模型超时（秒）",
+      "description": "默认 40 秒。超时就算这次失败，自动改用本地词库，不会卡住。"
+    },
+    "dailyTokenBudget": {
+      "type": "number",
+      "label": "每天 token 预算",
+      "description": "默认 60000。当天累计超过这个数就不再调模型，改用本地词库（0 token）。设 0 = 不限。"
+    },
+    "avoidRepeatDays": {
+      "type": "number",
+      "label": "内容去重天数",
+      "description": "默认 7 天。最近这么多天用过的签名/说说不再重复。设 0 = 不查重。"
+    },
+    "dryRun": {
+      "type": "boolean",
+      "label": "演练模式（只看不发）",
+      "description": "开启后只生成内容、写进日志，**不真的改签名、不真的发说说、不请求任何接口**。想先看看它写得好不好，先开这个试一天。"
+    }
+  }
+}

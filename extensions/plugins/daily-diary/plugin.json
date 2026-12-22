@@ -1,0 +1,111 @@
+{
+  "id": "daily-diary",
+  "name": "她的日记",
+  "version": "2.1.0",
+  "apiVersion": 1,
+  "category": "knowledge",
+  "description": "给机器人一个自己的日记本：想写的时候写一条，主人想看就翻最近几条。不打卡、不总结、不汇报。",
+  "author": "daily-diary 贡献者",
+  "enabledByDefault": true,
+  "capabilities": [
+    "diary.read",
+    "diary.append",
+    "diary.status"
+  ],
+  "requires": [],
+  "settings": {
+    "enabled": true,
+    "dir": "",
+    "maxPerDay": 3,
+    "minGapMinutes": 180,
+    "nothingNewMinutes": 120,
+    "impulseEnabled": true,
+    "impulseIntervalMinutes": 120,
+    "activeFrom": "09:00",
+    "activeTo": "02:00",
+    "maxEntryChars": 250,
+    "maxRead": 8,
+    "sendEnabled": false,
+    "sendTo": "",
+    "model": "",
+    "debug": false
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "label": "启用日记本",
+      "description": "关掉后不再自己写、也读不到；已有文件不会被删。"
+    },
+    "dir": {
+      "type": "string",
+      "label": "日记文件夹",
+      "description": "留空 = 数据目录下的 日记\\（如 E:\\qq-agent\\data\\日记）。一个 diary.jsonl 文件，一行一条，能用记事本打开、能 grep、能手改。"
+    },
+    "maxPerDay": {
+      "type": "number",
+      "label": "一天最多几条",
+      "description": "默认 3。只限制条数，不规定写什么。"
+    },
+    "minGapMinutes": {
+      "type": "number",
+      "label": "两条之间至少隔几分钟",
+      "description": "默认 180。防止一口气连写好几条。"
+    },
+    "nothingNewMinutes": {
+      "type": "number",
+      "label": "多久没人说话就算没什么可写",
+      "description": "默认 120。最近这段时间完全没新消息、也没自己写过的念头，就跳过，不浪费一次模型调用。"
+    },
+    "impulseEnabled": {
+      "type": "boolean",
+      "label": "允许她自己想写就写",
+      "description": "默认开。她每回完一次话，过一会儿由她自己决定要不要在本子上写一条（多数时候会决定不写）。另外每 impulseIntervalMinutes 分钟有一次兜底检查。关掉的话只能用工具手动写。"
+    },
+    "impulseIntervalMinutes": {
+      "type": "number",
+      "label": "兜底检查间隔（分钟）",
+      "description": "默认 120，只在活跃时段内。正常时机的判断发生在「她刚回完话」之后，这个定时器只是没人在线时的兜底。"
+    },
+    "activeFrom": {
+      "type": "string",
+      "label": "活跃时段起",
+      "description": "默认 09:00。这个时间之外她不会自己写（但主人让她写还是能写）。"
+    },
+    "activeTo": {
+      "type": "string",
+      "label": "活跃时段止",
+      "description": "默认 02:00。可以跨零点，比如 23:00→02:00。"
+    },
+    "maxEntryChars": {
+      "type": "number",
+      "label": "单条参考字数",
+      "description": "默认 250。**不是硬线**：写在提示词里当参考量，多一点少一点都无所谓；只有写成两倍以上（跑飞了）才会请她收一次，收完照写。任何情况下都不截断 —— 日记最怕留下半句话。"
+    },
+    "maxRead": {
+      "type": "number",
+      "label": "翻的时候默认给几条",
+      "description": "默认 8。"
+    },
+    "sendEnabled": {
+      "type": "boolean",
+      "label": "自己写好后主动发给她主人",
+      "description": "默认关 —— 日记是写给自己的，主人想看会自己问。开着她每写一条就会私聊发一份。"
+    },
+    "sendTo": {
+      "type": "string",
+      "label": "发给谁",
+      "description": "留空 = 主人识别里的主人。也可填 private:QQ号 或 group:群号。"
+    },
+    "model": {
+      "type": "string",
+      "label": "专用模型（可选）",
+      "description": "留空 = 跟主模型。想省钱可以填便宜模型名。"
+    },
+    "debug": {
+      "type": "boolean",
+      "label": "调试日志",
+      "description": "打开后每次检查都打一行（为什么写 / 为什么没写）。"
+    }
+  },
+  "prompt": null
+}

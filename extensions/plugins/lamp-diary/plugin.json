@@ -1,0 +1,38 @@
+{
+  "id": "lamp-diary",
+  "name": "灯下手记",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "category": "knowledge",
+  "description": "按授权私聊的真实记录生成本地私人日记；默认不调用模型、不向 QQ 开放全文。",
+  "enabledByDefault": true,
+  "permissions": [],
+  "capabilities": ["lamp-diary.status"],
+  "requires": [],
+  "settings": {
+    "enabled": true,
+    "autoGenerate": false,
+    "ownerQq": "",
+    "allowModelGeneration": false,
+    "timeZone": "Asia/Shanghai",
+    "dailyTime": "23:30",
+    "minMessages": 2,
+    "maxSourceMessages": 30,
+    "maxSourceChars": 160,
+    "minDiaryChars": 200,
+    "maxDiaryChars": 500
+  },
+  "configSchema": {
+    "enabled": { "type": "boolean", "label": "启用灯下手记" },
+    "autoGenerate": { "type": "boolean", "label": "每天定时自动生成", "description": "默认关闭；开启后按设定时区每天执行一次。" },
+    "ownerQq": { "type": "string", "label": "授权私聊 QQ 号", "description": "仅从此 QQ 的私聊取材；留空时不生成。" },
+    "allowModelGeneration": { "type": "boolean", "label": "允许向当前模型端点提交最小化私聊材料", "description": "默认关闭；启用前请确认当前模型服务受信任。" },
+    "timeZone": { "type": "string", "label": "日记时区", "description": "IANA 时区，例如 Asia/Shanghai。" },
+    "dailyTime": { "type": "string", "label": "每日生成时间", "description": "24 小时制 HH:mm，默认 23:30。" },
+    "minMessages": { "type": "number", "label": "最少消息数" },
+    "maxSourceMessages": { "type": "number", "label": "最多参考消息数" },
+    "maxSourceChars": { "type": "number", "label": "单条参考消息最多字数" },
+    "minDiaryChars": { "type": "number", "label": "日记最短字数" },
+    "maxDiaryChars": { "type": "number", "label": "日记最长字数" }
+  }
+}
